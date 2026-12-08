@@ -18,10 +18,14 @@ export const TextHook: React.FC<Props> = ({text, enterAt = 0.15, exitAt}) => {
     fps,
     config: {damping: 11, stiffness: 140},
   });
-  const inOpacity = interpolate(frame, [s2f(enterAt), s2f(enterAt) + 8], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  // enterAt <= 0 means the hook is visible from frame 0 (scale pops, no fade).
+  const inOpacity =
+    enterAt <= 0
+      ? 1
+      : interpolate(frame, [s2f(enterAt), s2f(enterAt) + 8], [0, 1], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
   const outOpacity =
     exitAt === undefined
       ? 1
@@ -52,6 +56,7 @@ export const TextHook: React.FC<Props> = ({text, enterAt = 0.15, exitAt}) => {
           color: COLORS.white,
           textAlign: 'center',
           maxWidth: 920,
+          whiteSpace: 'pre-line',
           transform: `scale(${0.82 + 0.18 * pop})`,
         }}
       >

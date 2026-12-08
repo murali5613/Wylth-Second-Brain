@@ -1,26 +1,71 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {COLORS, SAFE, s2f} from '../tokens';
+import {COLORS, FONT, SIZE, s2f} from '../tokens';
 import {TextHook} from '../components/TextHook';
 import {Tab} from '../components/Tab';
 
 const TAB_LABELS = ['CAS', 'KMP', 'AMFI', 'Email', 'Sheets', 'Portal B'];
+const TAB_POS = [
+  {x: 24, y: 24},
+  {x: 250, y: 24},
+  {x: 476, y: 24},
+  {x: 136, y: 116},
+  {x: 362, y: 116},
+  {x: 24, y: 208},
+];
 
 const LAPTOP_W = 760;
 const LAPTOP_H = 520;
 const LAPTOP_X = (1080 - LAPTOP_W) / 2;
 const LAPTOP_Y = 660;
 
-// 0-3s: tabs and forms pile onto a laptop, then at 1.5s they slide off
-// and one clean mock dashboard appears.
+// A paper form icon in the pile (dummy lines only).
+const FormIcon: React.FC<{x: number; y: number; rotate: number; opacity: number}> = ({
+  x,
+  y,
+  rotate,
+  opacity,
+}) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: x,
+      top: y,
+      width: 150,
+      height: 190,
+      borderRadius: 10,
+      background: COLORS.white,
+      border: `3px solid ${COLORS.ink}`,
+      boxSizing: 'border-box',
+      padding: 14,
+      opacity,
+      transform: `rotate(${rotate}deg)`,
+    }}
+  >
+    {[0, 1, 2, 3].map((line) => (
+      <div
+        key={line}
+        style={{
+          height: 8,
+          borderRadius: 4,
+          background: COLORS.ink,
+          opacity: 0.25,
+          marginTop: line === 0 ? 0 : 14,
+          width: line % 2 === 0 ? '100%' : '70%',
+        }}
+      />
+    ))}
+  </div>
+);
+
+// 0-3s: tabs and forms are ALREADY piled on the laptop at frame 0; at 1.5s
+// they slide off and one clean mock dashboard appears.
 export const Scene1Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
   const exitAt = s2f(1.5);
-  // Everything piled in slides off together at 1.5s.
   const exit = spring({frame: frame - exitAt, fps, config: {damping: 16, stiffness: 110}});
-  // The one clean dashboard springs in at the same moment.
   const dash = spring({
     frame: frame - exitAt,
     fps,
@@ -33,7 +78,7 @@ export const Scene1Hook: React.FC = () => {
 
   return (
     <AbsoluteFill style={{backgroundColor: COLORS.ink}}>
-      <TextHook text="MFDs: Many tabs → One login" />
+      <TextHook enterAt={0} text={"MFDs: Many tabs\n→ One login"} />
 
       {/* Laptop body */}
       <div
@@ -60,33 +105,25 @@ export const Scene1Hook: React.FC = () => {
             overflow: 'hidden',
           }}
         >
-          {/* Piled tabs + forms: in from 0-1.2s, off at 1.5s */}
+          {/* Pile: present at frame 0, slides off at 1.5s */}
           {TAB_LABELS.map((label, i) => {
-            const enter = spring({
-              frame: frame - s2f(0.1 + i * 0.13),
-              fps,
-              config: {damping: 12, stiffness: 130},
-            });
-            const col = i % 3;
-            const row = Math.floor(i / 3);
+            const pos = TAB_POS[i];
             return (
               <Tab
                 key={label}
                 label={label}
                 accent={i % 2 === 1}
                 style={{
-                  left: 24 + col * 218,
-                  top: 24 + row * 88,
-                  opacity:
-                    interpolate(enter, [0, 1], [0, 1], {extrapolateRight: 'clamp'}) *
-                    (1 - exit),
-                  transform: `translateY(${(1 - enter) * -180 - exit * 460}px) rotate(${
-                    (1 - enter) * (i % 2 === 0 ? -7 : 7)
-                  }deg)`,
+                  left: pos.x,
+                  top: pos.y,
+                  opacity: 1 - exit,
+                  transform: `translateY(${-exit * 460}px) rotate(${(i % 2 === 0 ? -1 : 1) * 4}deg)`,
                 }}
               />
             );
           })}
+          <FormIcon x={300} y={210} rotate={5} opacity={1 - exit} />
+          <FormIcon x={500} y={230} rotate={-6} opacity={1 - exit} />
 
           {/* One clean mock dashboard, revealed at 1.5s */}
           <div
@@ -131,8 +168,6 @@ export const Scene1Hook: React.FC = () => {
           background: COLORS.white,
         }}
       />
-      {/* Keep the visual clear of the caption safe zone at the bottom */}
-      <div style={{position: 'absolute', left: SAFE.xMin, top: SAFE.yMax, width: 0, height: 0}} />
     </AbsoluteFill>
   );
 };
