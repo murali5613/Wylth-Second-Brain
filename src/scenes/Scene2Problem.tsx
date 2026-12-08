@@ -13,6 +13,7 @@ const win = (t: number, a: number, b: number, fade = 0.3): number =>
 
 const PAPER_W = 240;
 const PAPER_H = 300;
+const FILLED_CELLS = new Set(['1-1', '2-3', '3-0', '4-2', '5-3', '6-1']);
 
 // 3-12s "Before": paper forms stack (3s), spreadsheet scrolls (5s),
 // two mismatched holdings screens (7s), report envelopes leave one by one (9.5s).
@@ -102,17 +103,21 @@ export const Scene2Problem: React.FC = () => {
           <div style={{transform: `translateY(${-sheetScroll}px)`}}>
             {Array.from({length: 10}).map((_, row) => (
               <div key={row} style={{display: 'flex', height: 72}}>
-                {[0, 1, 2, 3].map((col) => (
-                  <div
-                    key={col}
-                    style={{
-                      flex: 1,
-                      borderTop: `2px solid ${COLORS.ink}`,
-                      borderLeft: col === 0 ? 'none' : `2px solid ${COLORS.ink}`,
-                      opacity: 0.12 + ((row + col) % 3) * 0.08,
-                    }}
-                  />
-                ))}
+                {[0, 1, 2, 3].map((col) => {
+                  const filled = FILLED_CELLS.has(`${row}-${col}`);
+                  return (
+                    <div
+                      key={col}
+                      style={{
+                        flex: 1,
+                        borderTop: `2px solid ${COLORS.ink}`,
+                        borderLeft: col === 0 ? 'none' : `2px solid ${COLORS.ink}`,
+                        background: filled ? COLORS.teal : 'transparent',
+                        opacity: filled ? 1 : 0.45,
+                      }}
+                    />
+                  );
+                })}
               </div>
             ))}
           </div>

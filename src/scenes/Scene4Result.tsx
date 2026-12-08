@@ -152,6 +152,54 @@ export const Scene4Result: React.FC = () => {
         >
           Your Name
         </div>
+        {/* Mock cards below logo and name (dummy data) */}
+        {['A. Client', 'B. Client', 'C. Client'].map((name, i) => (
+          <div
+            key={name}
+            style={{
+              position: 'absolute',
+              left: 24,
+              top: 300 + i * 112,
+              width: 300,
+              height: 96,
+              borderRadius: 14,
+              background: COLORS.white,
+              padding: '12px 16px',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: FONT,
+                fontWeight: 800,
+                fontSize: SIZE.small,
+                color: COLORS.ink,
+              }}
+            >
+              {name}
+            </div>
+            <div
+              style={{
+                height: 8,
+                borderRadius: 4,
+                background: COLORS.ink,
+                opacity: 0.25,
+                marginTop: 10,
+                width: '70%',
+              }}
+            />
+            <div
+              style={{
+                height: 8,
+                borderRadius: 4,
+                background: COLORS.ink,
+                opacity: 0.18,
+                marginTop: 8,
+                width: '45%',
+              }}
+            />
+          </div>
+        ))}
         {/* Two chat bubbles pop up */}
         <div
           style={{
@@ -195,7 +243,7 @@ export const Scene4Result: React.FC = () => {
       {[0, 1, 2].map((i) => (
         <Tab
           key={i}
-          label={['CAS', 'KMP', 'AMFI'][i]}
+          label={['Portal A', 'Portal B', 'Email'][i]}
           style={{
             left: 780,
             top: 580 + i * 84,

@@ -6,13 +6,6 @@ import {Card} from '../components/Card';
 
 const TILES = ['Clients', 'Transactions', 'Research', 'Reports', 'Compliance'];
 
-const win = (t: number, a: number, b: number, fade = 0.3): number =>
-  interpolate(t, [a, a + fade, b - fade, b], [0, 1, 1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-    easing: Easing.inOut(Easing.cubic),
-  });
-
 const DASH_X = 160;
 const DASH_Y = 560;
 const DASH_W = 760;
@@ -45,13 +38,30 @@ export const Scene3Shift: React.FC = () => {
   });
   const dashOpacity = Math.min(1, dashIn) * dashFade;
 
-  // Holdings blocks slide together (local 5-6.5), then become one view (7).
-  const slideL = spring({frame: frame - s2f(5), fps, config: {damping: 14, stiffness: 100}});
-  const slideR = spring({frame: frame - s2f(5.1), fps, config: {damping: 14, stiffness: 100}});
-  const blocksOpacity = win(t, 4.9, 7.05, 0.15);
-  const oneView = spring({frame: frame - s2f(7), fps, config: {damping: 11, stiffness: 120}});
-  // Hold the panel a little past the merge so the client card pops onto it.
-  const oneViewOpacity = win(t, 7, 9.3, 0.25);
+  // Holdings blocks: phase A slides them in from off-screen, phase B makes
+  // their inner edges meet edge-to-edge. At the meet moment the one-view
+  // panel appears with the SAME footprint and a scale punch — a cut, not a
+  // crossfade, so the merge reads as two cards sliding together.
+  const pA = interpolate(t, [5, 6.2], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const pB = interpolate(t, [6.2, 7.0], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const blocksVisible = t >= 4.9 && t < 7.0;
+  const mergePulse = Math.min(1, spring({frame: frame - s2f(7), fps, config: {damping: 9, stiffness: 140}}));
+  const panelScale = 1.06 - 0.06 * mergePulse;
+  const oneViewOpacity =
+    t < 7
+      ? 0
+      : interpolate(t, [8.7, 9.2], [1, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
 
   // Dummy client card (local 8.6) and Client Pulse flag (local 11).
   const cardIn = spring({frame: frame - s2f(8.6), fps, config: {damping: 10, stiffness: 130}});
@@ -60,8 +70,6 @@ export const Scene3Shift: React.FC = () => {
     extrapolateRight: 'clamp',
   });
   const flagIn = spring({frame: frame - s2f(11), fps, config: {damping: 7, stiffness: 170}});
-
-  const blockX = (from: number, to: number, p: number) => from + (to - from) * p;
 
   return (
     <AbsoluteFill style={{backgroundColor: COLORS.ink}}>
@@ -141,10 +149,16 @@ export const Scene3Shift: React.FC = () => {
       </div>
 
       {/* Two holdings blocks slide together */}
-      <div style={{position: 'absolute', inset: 0, opacity: blocksOpacity}}>
+      <div style={{position: 'absolute', inset: 0, opacity: blocksVisible ? 1 : 0}}>
         {(['Platform A', 'Platform B'] as const).map((name, i) => {
-          const p = i === 0 ? slideL : slideR;
-          const x = i === 0 ? blockX(-380, 180, p) : blockX(1120, 560, p);
+          const x =
+            i === 0
+              ? t < 6.2
+                ? -400 + 600 * pA
+                : 200 - 20 * pB
+              : t < 6.2
+                ? 1120 - 520 * pA
+                : 600 - 60 * pB;
           return (
             <div
               key={name}
@@ -152,7 +166,7 @@ export const Scene3Shift: React.FC = () => {
                 position: 'absolute',
                 left: x,
                 top: 640,
-                width: 340,
+                width: 360,
                 height: 300,
                 borderRadius: 20,
                 background: COLORS.white,
@@ -204,7 +218,7 @@ export const Scene3Shift: React.FC = () => {
           borderRadius: 20,
           background: COLORS.white,
           opacity: oneViewOpacity,
-          transform: `scale(${0.92 + 0.08 * oneView})`,
+          transform: `scale(${panelScale})`,
           overflow: 'hidden',
         }}
       >

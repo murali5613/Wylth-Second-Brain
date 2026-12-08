@@ -4,14 +4,13 @@ import {COLORS, FONT, SIZE, s2f} from '../tokens';
 import {TextHook} from '../components/TextHook';
 import {Tab} from '../components/Tab';
 
-const TAB_LABELS = ['CAS', 'KMP', 'AMFI', 'Email', 'Sheets', 'Portal B'];
+const TAB_LABELS = ['Portal A', 'Portal B', 'Email', 'Sheets', 'Forms'];
 const TAB_POS = [
   {x: 24, y: 24},
-  {x: 250, y: 24},
-  {x: 476, y: 24},
+  {x: 262, y: 24},
+  {x: 488, y: 24},
   {x: 136, y: 116},
-  {x: 362, y: 116},
-  {x: 24, y: 208},
+  {x: 372, y: 116},
 ];
 
 const LAPTOP_W = 760;
