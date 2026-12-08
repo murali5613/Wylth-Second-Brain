@@ -36,14 +36,22 @@ export const Scene3Shift: React.FC = () => {
   const t = frame / fps;
 
   const dashIn = spring({frame: Math.max(0, frame), fps, config: {damping: 13, stiffness: 100}});
-  const dashOpacity = dashIn * (1 - win(t, 4.5, 5.0, 0.15));
+  // Ramp the dashboard OUT before the holdings blocks slide in (win() is a
+  // window, not a ramp, so use interpolate for a one-way fade).
+  const dashFade = interpolate(t, [4.5, 5.0], [1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const dashOpacity = Math.min(1, dashIn) * dashFade;
 
   // Holdings blocks slide together (local 5-6.5), then become one view (7).
   const slideL = spring({frame: frame - s2f(5), fps, config: {damping: 14, stiffness: 100}});
   const slideR = spring({frame: frame - s2f(5.1), fps, config: {damping: 14, stiffness: 100}});
   const blocksOpacity = win(t, 4.9, 7.05, 0.15);
   const oneView = spring({frame: frame - s2f(7), fps, config: {damping: 11, stiffness: 120}});
-  const oneViewOpacity = win(t, 7, 8.65, 0.2);
+  // Hold the panel a little past the merge so the client card pops onto it.
+  const oneViewOpacity = win(t, 7, 9.3, 0.25);
 
   // Dummy client card (local 8.6) and Client Pulse flag (local 11).
   const cardIn = spring({frame: frame - s2f(8.6), fps, config: {damping: 10, stiffness: 130}});

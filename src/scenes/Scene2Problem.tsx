@@ -32,7 +32,8 @@ export const Scene2Problem: React.FC = () => {
   });
   // Beat 3: two holdings screens that don't match (local 4-6.5s)
   const platOpacity = win(t, 4, 6.6);
-  const platIn = spring({frame: frame - s2f(4), fps, config: {damping: 13, stiffness: 110}});
+  const platL = spring({frame: frame - s2f(4), fps, config: {damping: 13, stiffness: 110}});
+  const platR = spring({frame: frame - s2f(4.1), fps, config: {damping: 13, stiffness: 110}});
   // Beat 4: report envelopes leave one at a time (local 6.5-9s)
   const envOpacity = win(t, 6.5, 9, 0.2);
 
@@ -122,7 +123,8 @@ export const Scene2Problem: React.FC = () => {
       <div style={{position: 'absolute', inset: 0, opacity: platOpacity}}>
         {(['Platform A', 'Platform B'] as const).map((name, i) => {
           const rows = i === 0 ? 4 : 2; // deliberately mismatched
-          const x = i === 0 ? centerX - 40 - 330 * platIn : centerX + 40;
+          // Slide in from off-screen to side-by-side in the middle.
+          const x = i === 0 ? -380 + 550 * platL : 1120 - 540 * platR;
           return (
             <div
               key={name}
@@ -185,7 +187,7 @@ export const Scene2Problem: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            transform: `scale(${platIn})`,
+            transform: `scale(${platL})`,
           }}
         >
           ≠
