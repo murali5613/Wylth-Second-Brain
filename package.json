@@ -1,0 +1,27 @@
+{
+  "name": "wylth-reel",
+  "version": "1.0.0",
+  "description": "A small \"second brain\" for scripting a 30-45 second Wylth reel for mutual fund distributors, built for the Wylth AI Implementation Intern assignment.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "remotion studio",
+    "render": "remotion render Reel out/reel.mp4",
+    "still": "remotion still"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  },
+  "private": "true"
+}
